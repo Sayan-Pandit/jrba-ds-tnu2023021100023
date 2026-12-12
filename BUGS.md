@@ -1,0 +1,10 @@
+# Bug Fixes in `stats_utils.py`
+
+| # | Function | What goes wrong | Cause in the code | Fix | How I found it |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | `pct_change` | Returns `20.0` instead of `25.0` for `pct_change(200, 250)` | Divided `(new - old)` by `new` instead of `old` | Changed `/ new * 100` to `/ old * 100` | Starter test `test_pct_change_uses_old_value` failed with `20.0 != 25.0` |
+| 2 | `sample_std` | Returns population standard deviation (`2.0`) instead of sample standard deviation (`2.138`) | Divided sum of squared deviations by `len(values)` ($n$) instead of `len(values) - 1` ($n - 1$) | Changed `/ len(values)` to `/ (len(values) - 1)` | Wrote failing test comparing against `np.std(..., ddof=1)` |
+| 3 | `proportion_ci` | Produces an interval that is way too narrow (`(0.0396, 0.0404)` instead of `(0.0289, 0.0511)`) | Divided by `n` outside `math.sqrt(...)` instead of inside | Changed `math.sqrt(p * (1 - p)) / n` to `math.sqrt(p * (1 - p) / n)` | Wrote failing test checking `proportion_ci(48, 1200)` against manual formula |
+| 4 | `two_sided_p` | Returns one-sided p-value (`0.025` for `z=1.96`) and returns `> 0.5` for negative z-scores | Computed `1 - NormalDist().cdf(z)` without taking `abs(z)` or multiplying by `2` | Changed to `2 * (1 - NormalDist().cdf(abs(z)))` | Wrote failing test checking `z = 1.96`, `z = -2.896`, and `z = 0` |
+| 5 | `bonferroni` | Shrinks p-values (`p / k`) instead of adjusting upward, and fails to cap at `1.0` | Divided `p / k` instead of multiplying `p * k` and omitting `min(1.0, ...)` | Changed to `min(1.0, p * k)` | Wrote failing test checking `bonferroni([0.02, 0.5]) == [0.04, 1.0]` |
+| 6 | `mape` | Crashes with `ZeroDivisionError` when any actual value is `0` | List comprehension iterated over all pairs without filtering out `a == 0` | Added `if a != 0` condition to the list comprehension | Wrote failing test `mape([100, 0, 200], [90, 5, 230])` which raised `ZeroDivisionError` |

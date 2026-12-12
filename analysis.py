@@ -160,6 +160,9 @@ def main(argv=None):
     ax.set_title("Late Delivery Rate (%) by Zone and Courier (Simpson's Paradox)")
     ax.set_xlabel("Delivery Zone")
     ax.set_ylabel("Late Deliveries (%)")
+    ax.set_ylim(0, late_tbl.values.max() * 1.15)
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%.1f%%", padding=3, fontsize=9)
     plt.xticks(rotation=0)
     ax.legend(title="Courier")
     plt.tight_layout()

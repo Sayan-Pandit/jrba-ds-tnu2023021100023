@@ -35,3 +35,8 @@ def test_sample_std_divides_by_n_minus_1():
 
 def test_proportion_ci_formula():
     assert stats_utils.proportion_ci(48, 1200) == (0.0289, 0.0511)
+
+def test_two_sided_p_positive_negative_zero():
+    assert stats_utils.two_sided_p(1.96) == 0.05
+    assert stats_utils.two_sided_p(-2.896) == 0.0038
+    assert stats_utils.two_sided_p(0) == 1.0
